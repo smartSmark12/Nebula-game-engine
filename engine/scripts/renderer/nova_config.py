@@ -8,8 +8,8 @@ NOVA_VERSION = "0.0.1"
 # for more info, refer to engine/help.md #engine-configuration
 
 # used whenever no specific batching size is set
-NOVA_DEFAULT_BATCH_SIZE = 32
+NOVA_DEFAULT_BATCH_SIZE                 = 32
 
-NOVA_SOLID_RECT_BATCH_SIZE = 64
-NOVA_SOLID_CIRCLE_BATCH_SIZE = 64
-NOVA_TEXTURED_RECT_BATCH_SIZE = 32
+NOVA_SOLID_RECT_BATCH_SIZE              = 64
+NOVA_SOLID_CIRCLE_BATCH_SIZE            = 64
+NOVA_TEXTURED_RECT_BATCH_SIZE           = 64

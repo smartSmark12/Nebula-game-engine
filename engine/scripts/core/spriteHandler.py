@@ -2,7 +2,7 @@ import pygame as pg
 import os
 import csv
 
-from scripts.core.settings import DEFAULT_SPRITE_PATH, DEFAULT_SPRITE_JSON_PATH, WIDTH, HEIGHT
+from scripts.core.settings import DEFAULT_SPRITE_PATH, DEFAULT_SPRITE_JSON_PATH, WIDTH, HEIGHT, RENDERER_TYPE
 from scripts.json_loader import JsonLoader
 
 class SpriteHandlerJSON:
@@ -48,10 +48,14 @@ class SpriteHandlerJSON:
                     errors["s"] += 1
 
             try:
-                match file[2]:
-                    case "c": image = image.convert()
-                    case "ca": image = image.convert_alpha()
-                    case _: pass # no convert
+                if RENDERER_TYPE == 2:
+                    image = image.convert_alpha() # Nova (OpenGL) only works with per pixel alphas!
+
+                else:
+                    match file[2]:
+                        case "c": image = image.convert()
+                        case "ca": image = image.convert_alpha()
+                        case _: pass # no convert
             except:
                 print(f"can't convert {file_name}")
                 errors["c"] += 1

@@ -32,7 +32,7 @@ class NovaRenderObject:
         reserve_bytes = np.dtype(dataType).itemsize * bufferAmount * bufferVertsPerItem * bufferVertexSize
         reserve_type = np.dtype(dataType)
 
-        self.array = None
+        self.array:np.ndarray = None
         self.buffer = self.ctx.buffer(reserve=reserve_bytes)
 
         print(f"\n{__name__}: \ncreated VMEM buffer:")
@@ -57,7 +57,7 @@ class NovaRenderObject:
         #[(
         #    vertexData, # "buffer" ig
         #    '2f 2f',    # buffer data format
-        #    'vert',     # buffer data names
+        #    'vert',     # buffer data names ...
         #    'texcoord'
         #)]
 
@@ -90,3 +90,4 @@ class NovaRenderObject:
         buffer_vertices = self.array.size // self.bufferVertexSize
 
         self.vao.render(mode=mgl.TRIANGLES, vertices=buffer_vertices)
+        

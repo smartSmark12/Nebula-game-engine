@@ -1,11 +1,11 @@
 import numpy as np
 import moderngl as mgl
 
-from scripts.core.settings import HEIGHT
+from scripts.core.settings                          import HEIGHT
 
-from scripts.renderer.nova_config import NOVA_SOLID_CIRCLE_BATCH_SIZE
-from scripts.renderer.dataTypes import NovaType as nt
-from scripts.renderer.renderObjects.renderObject import NovaRenderObject
+from scripts.renderer.nova_config                   import NOVA_SOLID_CIRCLE_BATCH_SIZE
+from scripts.renderer.dataTypes                     import NovaType as nt
+from scripts.renderer.renderObjects.renderObject    import NovaRenderObject
 
 class ColorCircleRenderObject(NovaRenderObject):
     def __init__(self, app, ctx):

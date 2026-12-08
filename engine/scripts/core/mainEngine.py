@@ -45,6 +45,7 @@ from scripts.core.reactions.reactionProvider import ReactionProvider
 from scripts.core.reactions.reactionListener import ReactionListener
 from scripts.raycast.raycastHandler import Raycaster # local library for raycasted lighting
 from scripts.renderer.renderer import NovaRenderer # more performant render library
+from scripts.renderer.textureHandler import TextureHandler # requirement of NRS Nova used to automanage the sprite -> Texture pipeline
 
 """ from game.game import MainGame """
 
@@ -130,6 +131,9 @@ class MainEngine:
         self.animation_handler.initial_load() # must be after the sprite_handler init
 
         self.thread_lock = Lock() # shared lock for multithreading
+
+        # texture handler
+        self.texture_handler = TextureHandler(self)
 
         if RENDERER_TYPE == 0 or RENDERER_TYPE == 1:
             if MULTITHREADED_RENDERING:
@@ -393,7 +397,7 @@ class MainEngine:
 
             self.renderer.render(self.to_render)
 
-    def draw(self, itemType:str, layer:int, metadata:dict):
+    def draw(self, itemType:str, layer:int, metadata:dict, cachedScale:bool=False, cachedRotate:bool=False):
         self.to_render.append(RenderItem(itemType, layer, metadata)) # autotransfers metadata into ## haha idk what was supposed to be here
 
     def handle_events(self):
@@ -443,6 +447,7 @@ class MainEngine:
             self.draw("rect", 3, {"rect":pg.Rect(20, 40, 400, 200), "color":blue})
             self.draw("rect", 1, {"rect":pg.Rect(40, 60, 400, 200), "color":magenta})
             self.draw("rect", 1, {"rect":pg.Rect(800, 100, 100, 100), "color":yellow})
+            self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"]})
 
         self.draw("rect", 2, {"rect":pg.Rect(self.mouse_info[0][0], self.mouse_info[0][1], 400, 200), "color":cyan})
 

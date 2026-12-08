@@ -5,19 +5,21 @@ from array import array
 import pygame as pg
 import moderngl as mgl
 import numpy as np
-
-from scripts.renderer.nova_config import *
-from scripts.core.settings import *
-from scripts.renderItem import RenderItem
-from scripts.renderer.dataTypes import NovaType as nt
-
 import _thread
 from threading import Lock
+import os
 
-from scripts.renderer.renderObjects.untexturedColorRect import UntexturedColorRectRenderObject
-from scripts.renderer.renderObjects.colorCircle import ColorCircleRenderObject
-from scripts.renderer.renderObjects.smoothColorCircle import SmoothColorCircleRenderObject
-from scripts.renderer.renderObjects.colorTriangle import ColorTriangleRenderObject
+from scripts.renderer.nova_config                               import *
+from scripts.core.settings                                      import *
+from scripts.renderItem                                         import RenderItem
+from scripts.renderer.dataTypes                                 import NovaType as nt
+
+from scripts.renderer.renderObjects.untexturedColorRect         import UntexturedColorRectRenderObject
+from scripts.renderer.renderObjects.texturedRect                import TexturedRectRenderObject
+from scripts.renderer.renderObjects.colorCircle                 import ColorCircleRenderObject
+from scripts.renderer.renderObjects.smoothColorCircle           import SmoothColorCircleRenderObject
+from scripts.renderer.renderObjects.colorTriangle               import ColorTriangleRenderObject
+from scripts.renderer.textureHandler                            import TextureHandler
 
 class NovaRenderer:
     def __init__(self, app, thread_lock:Lock):
@@ -27,13 +29,17 @@ class NovaRenderer:
 
         self.app = app
 
-        self.lock = thread_lock
+        self._request_high_performance_gpu()
+
+        self.lock:Lock = thread_lock
         self.window = app.window
         self.layers = self.app.render_layers
 
-        self.to_render = []
+        self.texture_handler:TextureHandler = self.app.texture_handler
 
-        self.current_log = []
+        self.to_render:list = []
+
+        self.current_log:list = []
 
         # prepare modernGL prerequisities
         self.ctx = mgl.create_context()
@@ -50,14 +56,22 @@ class NovaRenderer:
         #_thread.start_new_thread(self.render_thread)
 
 
+    def _request_high_performance_gpu(self):
+        
+        # gpu shenanigans (works only on linux)
+        os.environ["__NV_PRIME_RENDER_OFFLOAD"] = "1"
+        os.environ["__GLX_VENDOR_LIBRARY_NAME"] = "nvidia"
+        os.environ["DRI_PRIME"] = "1"
+
     # RENDER OBJECTS
-    def create_render_objects(self):
+    def create_render_objects(self) -> None:
         # likely need a single-item texture rendering buffer, cause i don't know shis about 2D GPU rendering
         # but i can still have multiple untextured items rendered at once, cause GPU VMEM packing
 
         self.render_objects = {}
 
         self.register_render_object("rect", UntexturedColorRectRenderObject)
+        self.register_render_object("sprite", TexturedRectRenderObject)
         self.register_render_object("circle", ColorCircleRenderObject)
         self.register_render_object("smooth_circle", SmoothColorCircleRenderObject)
         self.register_render_object("triangle", ColorTriangleRenderObject)
@@ -76,10 +90,10 @@ class NovaRenderer:
 
 
     ## SHADERS
-    def get_ctx(self):
+    def get_ctx(self) -> mgl.Context:
         return self.ctx
 
-    def surf_to_tex(self, surf):
+    def surf_to_tex(self, surf) -> mgl.Texture:
         tex = self.ctx.texture(surf.get_size(), 4)
         tex.filter = (mgl.NEAREST, mgl.NEAREST)
         tex.swizzle = "BGRA"
@@ -117,7 +131,9 @@ class NovaRenderer:
         # layer_data = {
         #   0: {
         #       "rect": [<item>, <item>, <item>, ...],
-        #       "sprite": [<item>, ...],
+        #       "sprite": {
+        #                   "<spritehash>":[<item>, ...],
+        #                 },
         #       ...
         #   },
         #   ...
@@ -129,9 +145,19 @@ class NovaRenderer:
 
         for item in to_render:
             if layer_data[item.layer].get(item.item_type) == None:
-                layer_data[item.layer][item.item_type] = []
+                if item.item_type == "sprite": # sprites need to be saparated not only by layers but also by sprite source (surface essentially)
+                    layer_data[item.layer][item.item_type] = {}
+                else:
+                    layer_data[item.layer][item.item_type] = []
 
-            layer_data[item.layer][item.item_type].append(item)
+            if item.item_type == "sprite":
+                if layer_data[item.layer][item.item_type].get(item.metadata["sprite"]) == None:
+                    layer_data[item.layer][item.item_type][item.metadata["sprite"]] = []
+                    layer_data[item.layer][item.item_type][item.metadata["sprite"]].append(item)
+                else:
+                    layer_data[item.layer][item.item_type][item.metadata["sprite"]].append(item) # this whole special case thing is horrible and needs to be remade as recursive at some point
+            else:
+                layer_data[item.layer][item.item_type].append(item)
 
         return layer_data
 
@@ -150,10 +176,22 @@ class NovaRenderer:
 
         for layer, layer_items in layer_data.items():
             for item_type, items in layer_items.items():
-                try:
+                #try:
                     match item_type:
                         case "sprite":
-                            continue
+                            for sprite_source, sprite_items in items.items():
+                                # create texture
+                                self.texture_handler.create_texture_from_if_not_exists(str(id(sprite_source)), sprite_source)
+
+                                #print(sprite_source, sprite_items)
+
+                                # exchange surface for texture
+                                for item in sprite_items:
+                                    item.metadata["sprite"] = self.texture_handler.get_texture(str(id(sprite_source)))
+
+                                    #print(item)
+
+                                self.render_objects["sprite"].render(sprite_items)
 
                         case "rect":
                             self.render_objects["rect"].render(items)
@@ -192,10 +230,14 @@ class NovaRenderer:
                                     f"{__name__}: item type {item_type} is not recognized by NRS; check item parameters"
                                 )
 
-                except Exception as e:
-                    self.current_log.append(
-                        f"{__name__}: failed to render item of type {item_type}; check metadata parameters ({e})"
-                    )
+                #except Exception as e:
+                #    self.current_log.append(
+                #        f"{__name__}: failed to render item of type {item_type}; check metadata parameters ({e})"
+                #    )
+
+
+        # wait for the gpu to finish drawing
+        self.ctx.finish()
 
         with self.lock:
             pg.display.flip()
@@ -235,7 +277,7 @@ class NovaRenderer:
         with self.lock:
             pg.display.flip() """
     
-    def render_get_log(self):
+    def render_get_log(self) -> list:
         with self.lock:
             send_log = self.current_log.copy()
             self.current_log.clear()
