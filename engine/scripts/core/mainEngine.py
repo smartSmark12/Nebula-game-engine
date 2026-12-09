@@ -445,15 +445,14 @@ class MainEngine:
         #self.animations_to_render.append("example_anim")
 
         for i in range(1):
-            self.draw("rect", 3, {"rect":pg.Rect(20, 40, 400, 200), "color":blue})
+            pass
+            self.draw("rect", 2, {"rect":pg.Rect(20, 40, 400, 200), "color":blue})
             self.draw("rect", 1, {"rect":pg.Rect(40, 60, 400, 200), "color":magenta})
             self.draw("rect", 1, {"rect":pg.Rect(800, 100, 100, 100), "color":yellow})
-            self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"]})
 
             self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"], "rotation":(self.ngf_debug_metrics["time"] / 10)})
             self.draw("sprite", 3, {"rect":pg.Rect(200 + math.cos(self.ngf_debug_metrics["time"] / 100) * 150 + 500, 100 + 0 * i, 192, 108), "sprite":self.sprites["space_button"], "rotation":math.sin(self.ngf_debug_metrics["time"] / 100) * 20})
-
-        self.draw("circle", 1, {"center":(400 + math.cos(self.ngf_debug_metrics["time"] / 1000) * 100, 400 + math.sin(self.ngf_debug_metrics["time"] / 200) * 50), "color":red, "radius":100, "width":5})
+            
             self.draw("aaline", 2, {"start":(500,100), "end":(750,200), "color":red})
             self.draw("aaline", 2, {"start":(750,200), "end":(750,400), "color":red})
             self.draw("aaline", 2, {"start":(750,400), "end":(500,500), "color":red})
@@ -464,11 +463,15 @@ class MainEngine:
             self.draw("aaline", 2, {"start":(500,500), "end":(500,300), "color":red})
             self.draw("aaline", 2, {"start":(500,300), "end":(750,200), "color":red})
             self.draw("aaline", 2, {"start":(500,300), "end":(250,200), "color":red})
-        
-        self.draw("smooth_circle", 1, {"center":(600, 400), "color":red, "radius":100, "width":10})
 
-        self.draw("triangle", 2, {"points":[(1000, 100), (1300, 120), (1030, 300)], "color":green})
-        self.draw("triangle", 2, {"points":[(1000, 350), (1300, 380), (1030, 480)], "color":lime})
+            self.draw("rect", 2, {"rect":pg.Rect(self.mouse_info[0][0], self.mouse_info[0][1], 400, 200), "color":cyan})
+
+            self.draw("circle", 1, {"center":(400 + math.cos(self.ngf_debug_metrics["time"] / 1000) * 100, 400 + math.sin(self.ngf_debug_metrics["time"] / 200) * 50), "color":red, "radius":100, "width":5})
+            
+            self.draw("smooth_circle", 1, {"center":(600, 400), "color":red, "radius":100, "width":10})
+
+            self.draw("triangle", 2, {"points":[(1000, 100), (1300, 120), (1030, 300)], "color":green})
+            self.draw("triangle", 2, {"points":[(1000, 350), (1300, 380), (1030, 480 + math.sin(self.ngf_debug_metrics["time"] / 1000) * 150)], "color":lime})
 
         pass
  
