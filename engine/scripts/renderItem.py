@@ -32,6 +32,7 @@ class RenderItem:
                     except: 
                         self.metadata["rect"] = pg.Rect(10, 10, 100, 100)
                         print("wtf happened??")
+                if "rotation" not in self.metadata: self.metadata["rotation"] = 0
             case "rect":
                 if "color" not in self.metadata: self.metadata["color"] = white
                 if "rect" not in self.metadata: self.metadata["rect"] = pg.Rect(10, 10, 100, 100)

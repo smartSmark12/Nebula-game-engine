@@ -15,6 +15,7 @@ import moderngl as mgl # required for shader support
 from array import array
 from threading import Lock
 import _thread
+import random
 from functools import partial
 from time import time # for time measurement
 from scripts.core.render import MainGameRender, ThreadedGameRenderer # local renderer library
@@ -450,6 +451,8 @@ class MainEngine:
             self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"]})
 
         self.draw("rect", 2, {"rect":pg.Rect(self.mouse_info[0][0], self.mouse_info[0][1], 400, 200), "color":cyan})
+            self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"], "rotation":(self.ngf_debug_metrics["time"] / 10)})
+            self.draw("sprite", 3, {"rect":pg.Rect(200 + 0 * i, 100 + 0 * i, 192, 108), "sprite":self.sprites["space_button"], "rotation":180})
 
         self.draw("circle", 1, {"center":(400 + math.cos(self.ngf_debug_metrics["time"] / 1000) * 100, 400 + math.sin(self.ngf_debug_metrics["time"] / 200) * 50), "color":red, "radius":100, "width":5})
         

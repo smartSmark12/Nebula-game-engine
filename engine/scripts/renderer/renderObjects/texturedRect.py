@@ -1,9 +1,11 @@
 import numpy as np
 import moderngl as mgl
+import math
 
 from scripts.renderer.nova_config                   import NOVA_TEXTURED_RECT_BATCH_SIZE
 from scripts.renderer.dataTypes                     import NovaType as nt
 from scripts.renderer.renderObjects.renderObject    import NovaRenderObject
+from scripts.helper                                 import Helper
 
 class TexturedRectRenderObject(NovaRenderObject):
     def __init__(self, app, ctx): #nt.uColorRect
@@ -37,11 +39,22 @@ class TexturedRectRenderObject(NovaRenderObject):
 
             # calculate vertex pos
             rect = item.metadata["rect"]
+            rotation = item.metadata["rotation"]
 
-            tl = self.app.gl_normalize_screen_coords((rect.left, rect.top))
-            tr = self.app.gl_normalize_screen_coords((rect.right, rect.top))
-            bl = self.app.gl_normalize_screen_coords((rect.left, rect.bottom))
-            br = self.app.gl_normalize_screen_coords((rect.right, rect.bottom))
+            if rotation != 0:
+                rect = Helper.rotate_rect(rect, rotation)
+
+                tl = self.app.gl_normalize_screen_coords(rect[0])
+                tr = self.app.gl_normalize_screen_coords(rect[1])
+                bl = self.app.gl_normalize_screen_coords(rect[2])
+                br = self.app.gl_normalize_screen_coords(rect[3])
+
+            else:
+                tl = self.app.gl_normalize_screen_coords(rect.topleft)
+                tr = self.app.gl_normalize_screen_coords(rect.topright)
+                bl = self.app.gl_normalize_screen_coords(rect.bottomleft)
+                br = self.app.gl_normalize_screen_coords(rect.bottomright)
+                
 
             # quad building
             
