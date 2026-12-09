@@ -84,10 +84,10 @@ class NovaRenderObject:
     def pre_render(self):
         pass # use to setup uniforms etc
 
-    def _render(self):
+    def _render(self, mode=mgl.TRIANGLES):
         self.pre_render()
 
         buffer_vertices = self.array.size // self.bufferVertexSize
 
-        self.vao.render(mode=mgl.TRIANGLES, vertices=buffer_vertices)
+        self.vao.render(mode=mode, vertices=buffer_vertices)
         

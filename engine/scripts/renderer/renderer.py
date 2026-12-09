@@ -19,6 +19,7 @@ from scripts.renderer.renderObjects.texturedRect                import TexturedR
 from scripts.renderer.renderObjects.colorCircle                 import ColorCircleRenderObject
 from scripts.renderer.renderObjects.smoothColorCircle           import SmoothColorCircleRenderObject
 from scripts.renderer.renderObjects.colorTriangle               import ColorTriangleRenderObject
+from scripts.renderer.renderObjects.colorAALine                 import ColorAALineRenderObject
 from scripts.renderer.textureHandler                            import TextureHandler
 
 class NovaRenderer:
@@ -75,6 +76,7 @@ class NovaRenderer:
         self.register_render_object("circle", ColorCircleRenderObject)
         self.register_render_object("smooth_circle", SmoothColorCircleRenderObject)
         self.register_render_object("triangle", ColorTriangleRenderObject)
+        self.register_render_object("aaline", ColorAALineRenderObject)
 
     def register_render_object(self, objectType:str, renderObjectClass):
 
@@ -200,7 +202,7 @@ class NovaRenderer:
                             continue
 
                         case "aaline":
-                            continue
+                            self.render_objects["aaline"].render(items)
 
                         case "circle":
                             self.render_objects["circle"].render(items)

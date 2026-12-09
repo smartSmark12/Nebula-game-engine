@@ -454,6 +454,16 @@ class MainEngine:
             self.draw("sprite", 3, {"rect":pg.Rect(200 + math.cos(self.ngf_debug_metrics["time"] / 100) * 150 + 500, 100 + 0 * i, 192, 108), "sprite":self.sprites["space_button"], "rotation":math.sin(self.ngf_debug_metrics["time"] / 100) * 20})
 
         self.draw("circle", 1, {"center":(400 + math.cos(self.ngf_debug_metrics["time"] / 1000) * 100, 400 + math.sin(self.ngf_debug_metrics["time"] / 200) * 50), "color":red, "radius":100, "width":5})
+            self.draw("aaline", 2, {"start":(500,100), "end":(750,200), "color":red})
+            self.draw("aaline", 2, {"start":(750,200), "end":(750,400), "color":red})
+            self.draw("aaline", 2, {"start":(750,400), "end":(500,500), "color":red})
+            self.draw("aaline", 2, {"start":(500,500), "end":(250,400), "color":red})
+            self.draw("aaline", 2, {"start":(250,400), "end":(250,200), "color":red})
+            self.draw("aaline", 2, {"start":(250,200), "end":(500,100), "color":red})
+
+            self.draw("aaline", 2, {"start":(500,500), "end":(500,300), "color":red})
+            self.draw("aaline", 2, {"start":(500,300), "end":(750,200), "color":red})
+            self.draw("aaline", 2, {"start":(500,300), "end":(250,200), "color":red})
         
         self.draw("smooth_circle", 1, {"center":(600, 400), "color":red, "radius":100, "width":10})
 
