@@ -398,8 +398,8 @@ class MainEngine:
 
             self.renderer.render(self.to_render)
 
-    def draw(self, itemType:str, layer:int, metadata:dict, cachedScale:bool=False, cachedRotate:bool=False):
-        self.to_render.append(RenderItem(itemType, layer, metadata)) # autotransfers metadata into ## haha idk what was supposed to be here
+    def draw(self, itemType:str, layer:int, metadata:dict):
+        self.to_render.append(RenderItem(self, itemType, layer, metadata)) # autotransfers metadata into ## haha idk what was supposed to be here
 
     def handle_events(self):
         for event in pg.event.get():
@@ -450,9 +450,8 @@ class MainEngine:
             self.draw("rect", 1, {"rect":pg.Rect(800, 100, 100, 100), "color":yellow})
             self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"]})
 
-        self.draw("rect", 2, {"rect":pg.Rect(self.mouse_info[0][0], self.mouse_info[0][1], 400, 200), "color":cyan})
             self.draw("sprite", 3, {"rect":pg.Rect(100 + 0 * i, 100 + 0 * i, 400, 208), "sprite":self.sprites["atmo"], "rotation":(self.ngf_debug_metrics["time"] / 10)})
-            self.draw("sprite", 3, {"rect":pg.Rect(200 + 0 * i, 100 + 0 * i, 192, 108), "sprite":self.sprites["space_button"], "rotation":180})
+            self.draw("sprite", 3, {"rect":pg.Rect(200 + math.cos(self.ngf_debug_metrics["time"] / 100) * 150 + 500, 100 + 0 * i, 192, 108), "sprite":self.sprites["space_button"], "rotation":math.sin(self.ngf_debug_metrics["time"] / 100) * 20})
 
         self.draw("circle", 1, {"center":(400 + math.cos(self.ngf_debug_metrics["time"] / 1000) * 100, 400 + math.sin(self.ngf_debug_metrics["time"] / 200) * 50), "color":red, "radius":100, "width":5})
         

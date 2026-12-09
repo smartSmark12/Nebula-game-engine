@@ -1,8 +1,11 @@
 import pygame as pg
 from scripts.colors import *
 
+from scripts.core.settings import RENDERER_TYPE
+
 class RenderItem:
-    def __init__(self, item_type, layer, metadata):
+    def __init__(self, appInstance, item_type:str, layer:int, metadata:dict[str,any]):
+        self.app = appInstance
         self.item_type = item_type # sprite, rect, circle, line, aaline, text
         self.layer = layer
         self.metadata = metadata
@@ -13,6 +16,13 @@ class RenderItem:
     def auto_repair(self):
         match self.item_type:
             case "sprite":
+                if "rect" not in self.metadata: self.metadata["rect"] = pg.Rect(10, 10, 100, 100) # posx, posy, scax, scay
+                if type(self.metadata["rect"]) != pg.rect.Rect: 
+                    try:
+                        self.metadata["rect"] = pg.Rect(self.metadata["rect"])
+                    except: 
+                        self.metadata["rect"] = pg.Rect(10, 10, 100, 100)
+                        print("wtf happened??")
                 if "sprite" not in self.metadata:
                     try: self.metadata["sprite"] = pg.Surface((self.metadata["rect"][2], self.metadata["rect"][3]))
                     except:
@@ -25,14 +35,20 @@ class RenderItem:
                         self.metadata["sprite"] = pg.Surface((100, 100))
                         self.metadata["sprite"].fill(white)
                         print("heh...")
-                if "rect" not in self.metadata: self.metadata["rect"] = pg.Rect(10, 10, 100, 100) # posx, posy, scax, scay
-                if type(self.metadata["rect"]) != pg.rect.Rect: 
-                    try:
-                        self.metadata["rect"] = pg.Rect(self.metadata["rect"])
-                    except: 
-                        self.metadata["rect"] = pg.Rect(10, 10, 100, 100)
-                        print("wtf happened??")
                 if "rotation" not in self.metadata: self.metadata["rotation"] = 0
+                if RENDERER_TYPE != 2:
+                    if "cached_scale" in self.metadata:
+                        self.metadata["sprite"] = self.app.sprite_handler.cached_real_scale_sprite(self.metadata["sprite"], self.metadata["rect"].size)
+                    else:
+                        self.metadata["sprite"] = self.app.sprite_handler.real_scale_sprite(self.metadata["sprite"], self.metadata["rect"].size)
+                    if self.metadata["rotation"] != 0:
+                        if "cached_rotation" in self.metadata:
+                            self.metadata["sprite"] = self.app.sprite_handler.cached_rotate(self.metadata["sprite"], self.metadata["rotation"])
+                        else:
+                            self.metadata["sprite"] = self.app.sprite_handler.rotate(self.metadata["sprite"], self.metadata["rotation"])
+                        rect = self.metadata["sprite"].get_rect()
+                        rect.center = self.metadata["rect"].center
+                        self.metadata["rect"] = rect
             case "rect":
                 if "color" not in self.metadata: self.metadata["color"] = white
                 if "rect" not in self.metadata: self.metadata["rect"] = pg.Rect(10, 10, 100, 100)

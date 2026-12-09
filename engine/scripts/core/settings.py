@@ -7,6 +7,8 @@ HEIGHT = 1080
 RESOLUTION = (WIDTH, HEIGHT)
 IN_FULLSCREEN = False
 
+EXTENDED_DEBUG_ENABLED = False
+
 # rendering options
 FPS_LOGIC_LIMIT:int = 0#400#120           # limits UPS ## TBA
 FPS_RENDER_LIMIT:int = 0            # limits rendered FPS
@@ -14,7 +16,7 @@ SYNC_UPS_FPS:bool = 0#1               # should client synchronize UPS and FPS? (
 RENDER_LAYERS:int = 10              # set how many layers your game uses; start from 0, empty layers usually don't impact performance much
 MULTITHREADED_RENDERING:bool = False # use a newer multithreaded rendering method - EXPERIMENTAL
 
-RENDERER_TYPE = 2                   # 0 - pygame rendering | 1 - pygame rendering + opengl implementation for shader support (currently resource heavy) | 2 - Nebula Render Service "Nova" (fully custom ModernGL renderer)
+RENDERER_TYPE = 2                   # 0 - pygame rendering (legacy/compatibility) | 1 - pygame rendering + opengl implementation for shader support (currently resource heavy) | 2 - Nebula Render Service "Nova" (fully custom ModernGL renderer - the default)
 DEFAULT_SHADER_PATH:str = "./engine/shaders/default" # only for pygame + OpenGL ! adds '.vert' & '.frag' automatically
 
 DEFAULT_SPRITE_PATH:str = "./engine/scripts/sprites_to_load.py"
