@@ -81,37 +81,15 @@ class MainEngine:
         # load default font
         self.default_font = pg.font.SysFont("Arial", 50)
 
+        self.renderer_type = RENDERER_TYPE
+
         # debug if opengl crashes
-        print("OpenGL/ModernGL mode: ", RENDERER_TYPE)
+        print("OpenGL/ModernGL mode: ", self.get_renderer_type())
 
         # creates pygame window
         ## need to redo this part
 
-        flags = 0
-
-        # set flags
-        if IN_FULLSCREEN:
-            flags = flags | pg.FULLSCREEN
-
-        if RENDERER_TYPE == 1 or RENDERER_TYPE == 2:
-            flags = flags | pg.OPENGL | pg.DOUBLEBUF
-
-
-        # create window
-        if RENDERER_TYPE == 1:
-            self.render_window = pg.display.set_mode(RESOLUTION, flags)
-            self.window = pg.Surface(RESOLUTION)
-
-        elif RENDERER_TYPE == 2:
-            self.window = pg.display.set_mode(RESOLUTION, flags)
-
-        else:
-            self.window = pg.display.set_mode(RESOLUTION, flags)
-
-        # opengl setup
-        self.ogl_handler = OGLHandler(self)
-        if RENDERER_TYPE == 1:
-            self.ogl_handler.OGL_init()
+        self._create_window(self.get_renderer_type())
 
         # rendering setup
         self.render_layers = RENDER_LAYERS # change in setting file (engine -> scripts -> core -> settings.py)
@@ -124,7 +102,7 @@ class MainEngine:
         self.sprites = {}
         self.animations = {}
 
-        self.sprite_handler = SpriteHandlerJSON(self) #SpriteHandler(self)
+        self.sprite_handler = SpriteHandlerJSON(self)
         self.sprite_handler.get_scale() # gets the real screen scale for different resolutions (use self.sprite_handler.real_scale_sprite())
         self.sprite_handler.initial_load()
 
@@ -136,14 +114,8 @@ class MainEngine:
         # texture handler
         self.texture_handler = TextureHandler(self)
 
-        if RENDERER_TYPE == 0 or RENDERER_TYPE == 1:
-            if MULTITHREADED_RENDERING:
-                self.renderer = ThreadedGameRenderer(self, self.thread_lock)
-            else:
-                self.renderer = MainGameRender(self)
-
-        elif RENDERER_TYPE == 2:
-            self.renderer = NovaRenderer(self, self.thread_lock)
+        # assigns the self.renderer
+        self._create_renderer(self.get_renderer_type())
 
         # key handler setup
         self.keyhandler = KeyHandler(self) # change keybinds in keyhandler.py
@@ -188,6 +160,46 @@ class MainEngine:
 
     def gl_normalize_screen_coords(self, coords:tuple[float|int, float|int]) -> tuple[float|int, float|int]:
         return ((coords[0] / WIDTH) * 2 - 1, ((coords[1] / HEIGHT) * 2 - 1) * -1)
+
+    def _create_renderer(self, renderer_type:int):
+        if renderer_type == 0 or renderer_type == 1:
+            if MULTITHREADED_RENDERING:
+                self.renderer = ThreadedGameRenderer(self, self.thread_lock)
+            else:
+                self.renderer = MainGameRender(self)
+
+        elif renderer_type == 2:
+            self.renderer = NovaRenderer(self, self.thread_lock)
+
+    def _create_window(self, renderer_type:int):
+        flags = 0
+        
+        # set flags
+        if IN_FULLSCREEN:
+            flags = flags | pg.FULLSCREEN
+
+        if renderer_type == 1 or renderer_type == 2:
+            flags = flags | pg.OPENGL | pg.DOUBLEBUF
+
+
+        # create window
+        if renderer_type == 1:
+            self.render_window = pg.display.set_mode(RESOLUTION, flags)
+            self.window = pg.Surface(RESOLUTION)
+
+        elif renderer_type == 2:
+            self.window = pg.display.set_mode(RESOLUTION, flags)
+
+        else:
+            self.window = pg.display.set_mode(RESOLUTION, flags)
+
+        # opengl setup
+        self.ogl_handler = OGLHandler(self)
+        if renderer_type == 1:
+            self.ogl_handler.OGL_init()
+
+    def get_renderer_type(self) -> int:
+        return self.renderer_type
 
     def create_runtime_logger(self):
         self.logger = LogHandler()
