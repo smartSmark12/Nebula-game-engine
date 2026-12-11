@@ -80,6 +80,10 @@ class RenderItem:
                 if "color" not in self.metadata: self.metadata["color"] = white
                 if "points" not in self.metadata: self.metadata["points"] = [(100, 100), (200, 100), (200, 200), (100, 200)]
                 if "width" not in self.metadata: self.metadata["width"] = 0
+            case "triangle":
+                if "color" not in self.metadata: self.metadata["color"] = white
+                if "points" not in self.metadata: self.metadata["points"] = [(100, 100), (200, 100), (200, 200)]
+                if "width" not in self.metadata: self.metadata["width"] = 0
             case "text":
                 if "font" not in self.metadata: self.metadata["font"] = pg.font.SysFont("Arial", 40)
                 if type(self.metadata["font"]) != pg.font.Font: #type(self.metadata["font"]) != pg.font.SysFont ## not a class?

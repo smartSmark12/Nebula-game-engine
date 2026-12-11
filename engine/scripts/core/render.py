@@ -58,12 +58,12 @@ class ThreadedGameRenderer:
                                 pg.draw.line(self.window_drawing, item.metadata["color"], item.metadata["start"], item.metadata["end"], item.metadata["width"])
                             case "aaline":
                                 pg.draw.aaline(self.window_drawing, item.metadata["color"], item.metadata["start"], item.metadata["end"])
-                            case "circle":
+                            case c if c in ["circle", "smooth_circle"]:
                                 pg.draw.circle(self.window_drawing, item.metadata["color"], item.metadata["center"], item.metadata["radius"], item.metadata["width"])
                             case "text":
                                 if "no_bg" in item.metadata: self.window_drawing.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"]), item.metadata["rect"])
                                 else: self.window_drawing.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"], item.metadata["bgcolor"]), item.metadata["rect"])
-                            case "poly":
+                            case p if p in ["poly", "triangle"]:
                                 pg.draw.polygon(self.window_drawing, item.metadata["color"], item.metadata["points"], item.metadata["width"])
                     except:
                         self.current_log.append(f"{__name__}: Item '{item.item_type}' in layer {item.layer} couldn't be rendered; check metadata parameters")
@@ -122,12 +122,12 @@ class MainGameRender:
                         pg.draw.line(self.window, item.metadata["color"], item.metadata["start"], item.metadata["end"], item.metadata["width"])
                     case "aaline":
                         pg.draw.aaline(self.window, item.metadata["color"], item.metadata["start"], item.metadata["end"])
-                    case "circle":
+                    case c if c in ["circle", "smooth_circle"]:
                         pg.draw.circle(self.window, item.metadata["color"], item.metadata["center"], item.metadata["radius"], item.metadata["width"])
                     case "text":
                         if "no_bg" in item.metadata: self.window.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"]), item.metadata["rect"])
                         else: self.window.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"], item.metadata["bgcolor"]), item.metadata["rect"])
-                    case "poly":
+                    case p if p in ["poly", "triangle"]:
                         pg.draw.polygon(self.window, item.metadata["color"], item.metadata["points"], item.metadata["width"])
             except Exception as e:
                 self.current_log.append(f"{__name__}: Item '{item.item_type}' in layer {item.layer} couldn't be rendered; check metadata parameters; (full stack: {e})")
@@ -163,12 +163,12 @@ class MainGameRender:
                                 pg.draw.line(self.window, item.metadata["color"], item.metadata["start"], item.metadata["end"], item.metadata["width"])
                             case "aaline":
                                 pg.draw.aaline(self.window, item.metadata["color"], item.metadata["start"], item.metadata["end"])
-                            case "circle":
+                            case c if c in ["circle", "smooth_circle"]:
                                 pg.draw.circle(self.window, item.metadata["color"], item.metadata["center"], item.metadata["radius"], item.metadata["width"])
                             case "text":
                                 if "no_bg" in item.metadata: self.window.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"]), item.metadata["rect"])
                                 else: self.window.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"], item.metadata["bgcolor"]), item.metadata["rect"])
-                            case "poly":
+                            case p if p in ["poly", "triangle"]:
                                 pg.draw.polygon(self.window, item.metadata["color"], item.metadata["points"], item.metadata["width"])
                     except:
                         self.current_log.append(f"{__name__}: Item '{item.item_type}' in layer {item.layer} couldn't be rendered; check metadata parameters")

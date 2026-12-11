@@ -1,4 +1,4 @@
-# Nebula Game Framework v0.0.5r (3. 9. 2026) [NRS Nova integration]
+# Nebula Game Engine v0.0.5r (3. 9. 2026) [NRS Nova integration]
 # NGF designed by VaclavK - not for commercial use - only experiments and silly stuff >:)
 
 ## DO NOT USE mainEngine.py AS AN ENTRY POINT
