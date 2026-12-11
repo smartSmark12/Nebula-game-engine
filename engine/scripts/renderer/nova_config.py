@@ -4,6 +4,10 @@
 NOVA_TARGET_VERSION = "0.0.5r"
 NOVA_VERSION = "0.0.1"
 
+# debug information
+# this is your only option to silence warnings about WIP features
+NOVA_SHUT_UP = True
+
 # render batching config # HAS TO BE CHANGED IN THE RELEVANT SHADER TOO
 # for more info, refer to engine/help.md #engine-configuration
 

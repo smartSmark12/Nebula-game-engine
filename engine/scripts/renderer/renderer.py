@@ -22,6 +22,9 @@ from scripts.renderer.renderObjects.colorTriangle               import ColorTria
 from scripts.renderer.renderObjects.colorAALine                 import ColorAALineRenderObject
 from scripts.renderer.textureHandler                            import TextureHandler
 
+from scripts.renderer.preprocessors.novaPreprocessor            import NovaRenderDataPreprocessor
+from scripts.renderer.preprocessors.spritePreprocessor          import SpritePreprocessor
+
 class NovaRenderer:
     def __init__(self, app, thread_lock:Lock):
 
@@ -51,7 +54,12 @@ class NovaRenderer:
         print(f"using ModernGL via OpenGL (version {self.ctx.info['GL_VERSION']})")
 
         # cpu-gpu memory init
-        self.create_render_objects()
+        self.render_objects = {}
+        self._register_render_objects()
+
+        # register sorting and rendering preprocessors
+        self.render_preprocessors = {}
+        self._register_preprocessors()
 
         # start the secondary render thread ## should be last to prevent random behavior
         #_thread.start_new_thread(self.render_thread)
@@ -65,11 +73,9 @@ class NovaRenderer:
         os.environ["DRI_PRIME"] = "1"
 
     # RENDER OBJECTS
-    def create_render_objects(self) -> None:
+    def _register_render_objects(self) -> None:
         # likely need a single-item texture rendering buffer, cause i don't know shis about 2D GPU rendering
         # but i can still have multiple untextured items rendered at once, cause GPU VMEM packing
-
-        self.render_objects = {}
 
         self.register_render_object("rect", UntexturedColorRectRenderObject)
         self.register_render_object("sprite", TexturedRectRenderObject)
@@ -90,6 +96,26 @@ class NovaRenderer:
         else:
             print(f"{__name__}: render object for '{objectType}' couldn't be registered; another render object had already been registered for this render item type")
 
+    def _register_preprocessors(self) -> None:
+        self.register_preprocessor("rect", NovaRenderDataPreprocessor)
+        self.register_preprocessor("circle", NovaRenderDataPreprocessor)
+        self.register_preprocessor("smooth_circle", NovaRenderDataPreprocessor)
+        self.register_preprocessor("triangle", NovaRenderDataPreprocessor)
+        self.register_preprocessor("aaline", NovaRenderDataPreprocessor)
+
+        self.register_preprocessor("sprite", SpritePreprocessor)
+
+    def register_preprocessor(self, objectType:str, preprocessorClass):
+        if self.render_preprocessors.get(objectType) == None:
+            try:
+                self.render_preprocessors[objectType] = preprocessorClass(self.app, self)
+
+            except Exception as e:
+                print(f"{__name__}: render preprocessor couldn't be registered ({e})")
+
+        else:
+            print(f"{__name__}: render preprocessor for '{objectType}' couldn't be registered; another render preprocessor had already been registered for this render item type")
+        
 
     ## SHADERS
     def get_ctx(self) -> mgl.Context:
@@ -146,20 +172,24 @@ class NovaRenderer:
             layer_data[layer] = {}
 
         for item in to_render:
-            if layer_data[item.layer].get(item.item_type) == None:
-                if item.item_type == "sprite": # sprites need to be saparated not only by layers but also by sprite source (surface essentially)
-                    layer_data[item.layer][item.item_type] = {}
-                else:
-                    layer_data[item.layer][item.item_type] = []
 
-            if item.item_type == "sprite":
-                if layer_data[item.layer][item.item_type].get(item.metadata["sprite"]) == None:
-                    layer_data[item.layer][item.item_type][item.metadata["sprite"]] = []
-                    layer_data[item.layer][item.item_type][item.metadata["sprite"]].append(item)
-                else:
-                    layer_data[item.layer][item.item_type][item.metadata["sprite"]].append(item) # this whole special case thing is horrible and needs to be remade as recursive at some point
+            if item.item_type in self.render_preprocessors.keys():
+                try:
+                    # if the initial sort process hasn't run yet, run it
+                    if layer_data[item.layer].get(item.item_type) is None:
+                        self.render_preprocessors.get(item.item_type).initial_sort_process(item, layer_data[item.layer])
+                        self.render_preprocessors.get(item.item_type).sort_process(item, layer_data[item.layer][item.item_type])
+                    else:
+                        self.render_preprocessors.get(item.item_type).sort_process(item, layer_data[item.layer][item.item_type])
+
+                except Exception as e:
+                    self.current_log.append(
+                        f"{__name__}: failed to run sort preprocessor for item of type '{item.item_type}'. Error:\n{e}"
+                    )
+
             else:
-                layer_data[item.layer][item.item_type].append(item)
+                if not NOVA_SHUT_UP:
+                    print(f"{__name__}: no sort preprocessor found for item of type '{item.item_type}', did you forget to register it?")
 
         return layer_data
 
@@ -178,64 +208,19 @@ class NovaRenderer:
 
         for layer, layer_items in layer_data.items():
             for item_type, items in layer_items.items():
-                #try:
-                    match item_type:
-                        case "sprite":
-                            for sprite_source, sprite_items in items.items():
-                                # create texture
-                                self.texture_handler.create_texture_from_if_not_exists(str(id(sprite_source)), sprite_source)
+                if item_type in self.render_preprocessors.keys():
+                    if item_type in self.render_objects.keys():
+                        try:
+                            self.render_preprocessors[item_type].render_process(items, self.render_objects[item_type])
 
-                                #print(sprite_source, sprite_items)
-
-                                # exchange surface for texture
-                                for item in sprite_items:
-                                    item.metadata["sprite"] = self.texture_handler.get_texture(str(id(sprite_source)))
-
-                                    #print(item)
-
-                                self.render_objects["sprite"].render(sprite_items)
-
-                        case "rect":
-                            self.render_objects["rect"].render(items)
-
-                        case "line":
-                            continue
-
-                        case "aaline":
-                            self.render_objects["aaline"].render(items)
-
-                        case "circle":
-                            self.render_objects["circle"].render(items)
-
-                        case "smooth_circle":
-                            self.render_objects["smooth_circle"].render(items)
-
-                        case "text":
-                            continue
-
-                        case "triangle":
-                            self.render_objects["triangle"].render(items)
-
-                        case "poly":
-                            continue
-
-                        case _:
-                            if item_type in self.render_objects.keys():
-                                try:
-                                    self.render_objects[item_type].render(items)
-                                except Exception as e:
-                                    self.current_log.append(
-                                        f"{__name__}: couldn't render item of type {item_type}; check item parameters ({e})"
-                                    )
-                            else:
-                                self.current_log.append(
-                                    f"{__name__}: item type {item_type} is not recognized by NRS; check item parameters"
-                                )
-
-                #except Exception as e:
-                #    self.current_log.append(
-                #        f"{__name__}: failed to render item of type {item_type}; check metadata parameters ({e})"
-                #    )
+                        except Exception as e:
+                            print(f"{__name__}: failed to render items of type '{item_type}' using a render preprocessor; check metadata and preprocessor parameters. Error:\n{e}")
+                    else:
+                        if not NOVA_SHUT_UP:
+                            print(f"{__name__}: no render object found for item of type '{item_type}', did you forget to register it?")
+                else:
+                    if not NOVA_SHUT_UP:
+                        print(f"{__name__}: no render preprocessor found for item of type '{item_type}', did you forget to register it?")
 
 
         # wait for the gpu to finish drawing
@@ -243,41 +228,6 @@ class NovaRenderer:
 
         with self.lock:
             pg.display.flip()
-
-        """ for layer in range(self.layers): # goes through every layer; set number of layers at the top in "engine default variables - layers_current"
-            for item in local_to_render: # sprite, rect, line, aaline, circle, text
-                if item.layer == layer: # checks if current item is at the set layer, else skips it
-                    #try:
-                        match item.item_type:
-                            case "sprite":
-                                continue
-                                self.window_drawing.blit(item.metadata["sprite"], item.metadata["rect"])
-                            case "rect":
-                                self.render_objects["rect"].add_to_render([item])
-                                self.render_objects["rect"].render()
-
-                                continue
-                            case "line":
-                                continue
-                                pg.draw.line(self.window_drawing, item.metadata["color"], item.metadata["start"], item.metadata["end"], item.metadata["width"])
-                            case "aaline":
-                                continue
-                                pg.draw.aaline(self.window_drawing, item.metadata["color"], item.metadata["start"], item.metadata["end"])
-                            case "circle":
-                                continue
-                                pg.draw.circle(self.window_drawing, item.metadata["color"], item.metadata["center"], item.metadata["radius"], item.metadata["width"])
-                            case "text":
-                                continue
-                                if "no_bg" in item.metadata: self.window_drawing.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"]), item.metadata["rect"])
-                                else: self.window_drawing.blit(item.metadata["font"].render(item.metadata["text"], item.metadata["antialias"], item.metadata["color"], item.metadata["bgcolor"]), item.metadata["rect"])
-                            case "poly":
-                                continue
-                                pg.draw.polygon(self.window_drawing, item.metadata["color"], item.metadata["points"], item.metadata["width"])
-                    #except:
-                    #    self.current_log.append(f"{__name__}: Item '{item.item_type}' in layer {item.layer} couldn't be rendered; check metadata parameters")
-
-        with self.lock:
-            pg.display.flip() """
     
     def render_get_log(self) -> list:
         with self.lock:
